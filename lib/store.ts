@@ -112,6 +112,45 @@ export interface DeviceGroup {
   orientation: "portrait" | "landscape"
 }
 
+export interface PlaylistItem {
+  id: string
+  content_id: string
+  content_type: "ad" | "carousel" | "live"
+  name: string
+  duration: number
+  display_order: number
+  schedule_start?: string // HH:mm format
+  schedule_end?: string   // HH:mm format
+}
+
+export interface Playlist {
+  playlist_id: string
+  client_id: string
+  name: string
+  items: PlaylistItem[]
+  total_duration: number
+  is_active: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface ZoneAssignment {
+  assignment_id: string
+  layout_id: string
+  zone_id: string
+  playlist_id: string
+  created_at: string
+  updated_at: string
+}
+
+export interface LayoutSchedule {
+  id: string
+  layout_id: string
+  timeSlots: { start: string; end: string }[]
+  created_at: string
+  updated_at: string
+}
+
 // Default Widgets
 export const defaultWidgets: Widget[] = [
   {
@@ -301,6 +340,9 @@ export const sampleGroups: DeviceGroup[] = [
 // Storage functions
 const LAYOUTS_KEY = "digital_signage_layouts"
 const SCHEDULES_KEY = "digital_signage_schedules"
+const PLAYLISTS_KEY = "digital_signage_playlists"
+const ZONE_ASSIGNMENTS_KEY = "digital_signage_zone_assignments"
+const LAYOUT_SCHEDULES_KEY = "digital_signage_layout_schedules"
 
 export function getLayouts(): Layout[] {
   if (typeof window === "undefined") return []
@@ -368,4 +410,73 @@ export function minutesToTime(mins: number): string {
   const hours = Math.floor(mins / 60)
   const minutes = mins % 60
   return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`
+}
+
+// Playlist functions
+export function getPlaylists(): Playlist[] {
+  if (typeof window === "undefined") return []
+  const data = localStorage.getItem(PLAYLISTS_KEY)
+  return data ? JSON.parse(data) : []
+}
+
+export function savePlaylist(playlist: Playlist): void {
+  const playlists = getPlaylists()
+  const existingIndex = playlists.findIndex(p => p.playlist_id === playlist.playlist_id)
+  if (existingIndex >= 0) {
+    playlists[existingIndex] = playlist
+  } else {
+    playlists.push(playlist)
+  }
+  localStorage.setItem(PLAYLISTS_KEY, JSON.stringify(playlists))
+}
+
+export function deletePlaylist(playlistId: string): void {
+  const playlists = getPlaylists().filter(p => p.playlist_id !== playlistId)
+  localStorage.setItem(PLAYLISTS_KEY, JSON.stringify(playlists))
+}
+
+// Zone Assignment functions
+export function getZoneAssignments(): ZoneAssignment[] {
+  if (typeof window === "undefined") return []
+  const data = localStorage.getItem(ZONE_ASSIGNMENTS_KEY)
+  return data ? JSON.parse(data) : []
+}
+
+export function saveZoneAssignment(assignment: ZoneAssignment): void {
+  const assignments = getZoneAssignments()
+  const existingIndex = assignments.findIndex(a => a.assignment_id === assignment.assignment_id)
+  if (existingIndex >= 0) {
+    assignments[existingIndex] = assignment
+  } else {
+    assignments.push(assignment)
+  }
+  localStorage.setItem(ZONE_ASSIGNMENTS_KEY, JSON.stringify(assignments))
+}
+
+export function deleteZoneAssignment(assignmentId: string): void {
+  const assignments = getZoneAssignments().filter(a => a.assignment_id !== assignmentId)
+  localStorage.setItem(ZONE_ASSIGNMENTS_KEY, JSON.stringify(assignments))
+}
+
+// Layout Schedule functions
+export function getLayoutSchedules(): LayoutSchedule[] {
+  if (typeof window === "undefined") return []
+  const data = localStorage.getItem(LAYOUT_SCHEDULES_KEY)
+  return data ? JSON.parse(data) : []
+}
+
+export function saveLayoutSchedule(schedule: LayoutSchedule): void {
+  const schedules = getLayoutSchedules()
+  const existingIndex = schedules.findIndex(s => s.id === schedule.id)
+  if (existingIndex >= 0) {
+    schedules[existingIndex] = schedule
+  } else {
+    schedules.push(schedule)
+  }
+  localStorage.setItem(LAYOUT_SCHEDULES_KEY, JSON.stringify(schedules))
+}
+
+export function deleteLayoutSchedule(scheduleId: string): void {
+  const schedules = getLayoutSchedules().filter(s => s.id !== scheduleId)
+  localStorage.setItem(LAYOUT_SCHEDULES_KEY, JSON.stringify(schedules))
 }
